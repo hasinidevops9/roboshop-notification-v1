@@ -1,3 +1,5 @@
+component = notification
+
 .PHONY: build run docker-build package-lambda clean
 
 build:
@@ -7,7 +9,8 @@ run:
 	python app.py
 
 docker-build:
-	docker build -t roboshop-notification .
+	docker build -t 241227969816.dkr.ecr.us-east-1.amazonaws.com/$(component) .
+	docker push 241227969816.dkr.ecr.us-east-1.amazonaws.com/$(component):latest
 
 package-lambda:
 	mkdir -p dist
@@ -20,3 +23,8 @@ clean:
 	rm -f notification-lambda.zip
 	rm -rf dist
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
+
+helm-install:
+	helm repo add roboshop s3://rdb90-helm/ --force-update
+	helm repo update
+	helm upgrade -i $(component) roboshop/roboshop -f helm/$(env).yaml
